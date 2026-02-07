@@ -1,0 +1,81 @@
+
+enum HikeStatus {
+  DRAFT
+  ACTIVE
+  CLOSED
+  CANCELED
+}
+
+enum RouteType {
+  LOOP      
+  LINEAR    
+}
+
+enum SurfaceType {
+  TRAIL      
+  JEEP_ROAD   
+  ROAD        
+  MIXED       
+  OTHER
+}
+
+enum HikePhotoType {
+  ROUTE_MAP     
+  EXTRA_CONTENT
+}
+
+
+model Hike {
+  id                  String     @id @default(cuid())
+
+  title               String
+  date                DateTime   
+  startTime           DateTime  
+  plannedEndTime      DateTime   
+
+  startLocation       String
+  startLat            Decimal    @db.Decimal(9, 6)  
+  startLng            Decimal    @db.Decimal(9, 6)
+
+  region              String
+  descriptionRich     String     
+
+  
+  distanceKm          Decimal    @db.Decimal(6, 2)  
+  elevationGainM      Int
+  routeType           RouteType
+  difficultyLevel     Int        
+  pricklinessRating   Int       
+  surfaceType         SurfaceType
+
+ 
+  altRouteDescription String?
+  maxParticipants     Int?
+  status              HikeStatus @default(DRAFT)
+
+
+  photos              HikePhoto[]
+
+
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  @@index([date])
+  @@index([region])
+}
+
+model HikePhoto {
+  id        String        @id @default(cuid())
+  hikeId    String
+  type      HikePhotoType
+  url       String       
+  caption   String?
+
+  createdAt DateTime      @default(now())
+
+  hike      Hike          @relation(fields: [hikeId], references: [id], onDelete: Cascade)
+
+  @@index([hikeId, type])
+}
+
+
